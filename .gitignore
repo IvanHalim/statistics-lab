@@ -1,0 +1,10 @@
+.Rhistory
+.RData
+.Rproj.user/
+.ipynb_checkpoints/
+.venv/
+__pycache__/
+*.pyc
+*.Rcheck/
+*.tar.gz
+Rplots.pdf

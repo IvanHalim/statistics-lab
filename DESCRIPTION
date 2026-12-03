@@ -1,0 +1,13 @@
+Package: statslab
+Type: Package
+Title: Statistical Reasoning Through Derivation and Simulation
+Version: 1.0.0
+Authors@R: person("Ivan Timothy", "Halim", role = c("aut", "cre"), email = "ivan.ith94@gmail.com")
+Description: Educational implementations of likelihood inference, resampling,
+    regression, Bayesian models, study design, and robustness experiments.
+    Algorithms expose assumptions and are checked against independent analytical
+    results and established R implementations. All core code uses standard R.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: stats, utils

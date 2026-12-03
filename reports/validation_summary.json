@@ -1,0 +1,10 @@
+{
+  "notebooks": 15,
+  "code_cells": 55,
+  "public_functions": 35,
+  "tests_passed": 78,
+  "tests_failed": 0,
+  "plain_R_scripts": 15,
+  "package_check": "OK",
+  "reference_files_reproduced": 6
+}

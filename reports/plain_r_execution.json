@@ -1,0 +1,77 @@
+[
+  {
+    "script": "00_start_here.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "01_probability_and_sampling.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "02_likelihood_and_asymptotics.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "03_intervals_tests_and_anova.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "04_bootstrap_and_permutation.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "05_linear_models_and_diagnostics.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "06_generalized_linear_models.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "07_bayesian_inference.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "08_hierarchical_models.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "09_power_multiplicity_and_peeking.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "10_robustness_and_missing_data.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "11_nonparametric_inference.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "12_multivariate_inference.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "13_survival_and_censoring.R",
+    "status": "passed",
+    "stderr": ""
+  },
+  {
+    "script": "14_latency_case_study.R",
+    "status": "passed",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "notebook": "00_start_here.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 3,
+    "seconds": 0.63
+  },
+  {
+    "notebook": "01_probability_and_sampling.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.87
+  },
+  {
+    "notebook": "02_likelihood_and_asymptotics.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.72
+  },
+  {
+    "notebook": "03_intervals_tests_and_anova.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.82
+  },
+  {
+    "notebook": "04_bootstrap_and_permutation.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 3,
+    "seconds": 0.67
+  },
+  {
+    "notebook": "05_linear_models_and_diagnostics.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.47
+  },
+  {
+    "notebook": "06_generalized_linear_models.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.42
+  },
+  {
+    "notebook": "07_bayesian_inference.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.52
+  },
+  {
+    "notebook": "08_hierarchical_models.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.77
+  },
+  {
+    "notebook": "09_power_multiplicity_and_peeking.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 1.47
+  },
+  {
+    "notebook": "10_robustness_and_missing_data.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.63
+  },
+  {
+    "notebook": "11_nonparametric_inference.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 3,
+    "seconds": 0.57
+  },
+  {
+    "notebook": "12_multivariate_inference.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 3,
+    "seconds": 0.47
+  },
+  {
+    "notebook": "13_survival_and_censoring.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 3,
+    "seconds": 0.52
+  },
+  {
+    "notebook": "14_latency_case_study.ipynb",
+    "status": "passed",
+    "engine": "R batch via evaluate",
+    "code_cells": 4,
+    "seconds": 0.67
+  }
+]
