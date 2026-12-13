@@ -25,6 +25,7 @@ to the risk set for the event at that time.
 ## Censoring is not an observed failure
 
 ```r
+par(bg = "white")
 d <- with_seed(131, {
   failure <- rexp(250, rate = 0.1)
   censor <- rexp(250, rate = 0.07)
@@ -49,6 +50,7 @@ S=1 it returns boundary-degenerate intervals by convention; these are not eviden
 of certainty about the true survival probability. Inferences in sparse tails are fragile.
 
 ```r
+par(bg = "white")
 print(tail(km, 8))
 plot(c(0, km$time), c(1, km$survival), type = "s", col = "#195d73", lwd = 2,
      xlab = "Time", ylab = "Survival probability", ylim = c(0, 1), main = "Pointwise uncertainty")

@@ -75,3 +75,24 @@ alone generally cannot identify the missing failure times or fix the bias.
 for randomized order and possible carryover. Use paired analysis or an appropriate
 mixed/clustered model. Bootstrap whole devices with all their measurements, preserving
 the within-device relationship; do not treat each run as independent.
+
+## Worked extensions
+
+- **04.** Reflecting percentile endpoints (3, 12) about 6 gives (0, 9). The basic
+  construction reverses the estimated errors and can cross a parameter boundary.
+- **05.** For a future response, independent residual variance adds to the variance
+  of the estimated mean. Extra training observations can narrow the mean band while
+  substantial individual prediction uncertainty remains.
+- **06.** With one success at +1 and one failure at −1, increasing a positive slope
+  always increases both observations' assigned probabilities. A finite maximizer
+  does not exist. Small Newton weights signal loss of information in that direction.
+- **08.** Holding the between-group variance fixed, the weight on group j's own
+  observation is t/(t+s_j²). Sampling t and the common mean propagates uncertainty
+  about how much information each group should borrow.
+- **10.** Completing outcomes with a fixed regression line removes the shared
+  coefficient-uncertainty term. Filling them deterministically removes the
+  residual term too. Increasing m only reduces finite-imputation noise.
+- **14.** With infinitely many warm runs on the same devices, device responses
+  and realized orders still vary across a fresh device sample. Doubling devices
+  and doubling warm runs therefore buy different precision for a population mean.
+  Inspect the design experiment for the corresponding p95 results.

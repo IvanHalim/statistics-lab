@@ -18,3 +18,5 @@
 ^statslab.*[.]tar[.]gz$
 ^.*[.]Rcheck$
 ^MANIFEST[.]sha256$
+^IMPROVEMENT_REPORT[.]md$
+^statistics-lab-.*[.]zip$

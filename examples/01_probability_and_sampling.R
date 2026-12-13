@@ -14,6 +14,7 @@ barplot(rbind(probabilities, as.numeric(table(factor(draws, levels = outcomes)))
         legend.text = c("Theory", "Simulation"), main = "A discrete probability model")
 
 
+par(bg = "white")
 shape <- 2; scale <- 7
 g <- with_seed(12, rgamma(10000, shape = shape, scale = scale))
 print(c(empirical_mean = mean(g), theoretical_mean = shape * scale,
@@ -23,6 +24,7 @@ hist(g, probability = TRUE, breaks = 45, col = "#c9e2e7", border = "white",
 curve(dgamma(x, shape = shape, scale = scale), add = TRUE, col = "#195d73", lwd = 2)
 
 
+par(bg = "white")
 sizes <- c(5, 20, 100, 500)
 experiments <- lapply(sizes, function(n) {
   means <- with_seed(100 + n, replicate(3000, mean(rexp(n))))

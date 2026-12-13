@@ -63,13 +63,19 @@ hierarchical_normal <- function(y, se, draws = 2000, burn = 1000, seed = 1,
   })
 }
 
+.check_chains <- function(chains) {
+  if (!is.list(chains) || length(chains) < 2L) stop("Provide at least two chains")
+  first <- chains[[1L]]
+  valid <- function(x) is.matrix(x) && is.numeric(x) && ncol(x) >= 1L &&
+    nrow(x) >= 8L && identical(dim(x), dim(first)) &&
+    identical(colnames(x), colnames(first)) && all(is.finite(x))
+  if (!all(vapply(chains, valid, logical(1))))
+    stop("Chains must be finite, equal-sized matrices with matching columns and >=8 draws")
+}
+
 # Classical split R-hat, educational diagnostic (not rank-normalized modern R-hat).
 split_rhat <- function(chains) {
-  if (!is.list(chains) || length(chains) < 2L) stop("Provide at least two chains")
-  dims <- lapply(chains, dim)
-  if (is.null(dims[[1]]) || any(!vapply(dims, identical, logical(1), dims[[1]])) || dims[[1]][1] < 8)
-    stop("Chains must be equal-sized matrices with >=8 draws")
-  if (any(!vapply(chains, function(x) is.numeric(x) && all(is.finite(x)), logical(1)))) stop("Nonfinite chains")
+  .check_chains(chains)
   half <- floor(nrow(chains[[1]]) / 2)
   halves <- unlist(lapply(chains, function(x) list(x[seq_len(half), , drop = FALSE],
     x[(nrow(x) - half + 1):nrow(x), , drop = FALSE])), recursive = FALSE)
@@ -77,4 +83,30 @@ split_rhat <- function(chains) {
   means <- do.call(rbind, lapply(halves, colMeans)); B <- half * apply(means, 2, stats::var)
   if (any(W <= 0)) stop("R-hat is undefined for constant within-chain draws")
   sqrt(((half - 1) / half * W + B / half) / W)
+}
+
+# Nonoverlapping batch means, estimated separately within independent chains.
+mcmc_mean_diagnostics <- function(chains, batch_size = NULL) {
+  .check_chains(chains)
+  n <- nrow(chains[[1L]])
+  if (is.null(batch_size)) batch_size <- min(floor(sqrt(n)), floor(n / 4L))
+  .count(batch_size, "batch_size", 2L)
+  batches <- floor(n / batch_size)
+  if (batches < 4L) stop("Need at least four complete batches per chain")
+  groups <- rep(seq_len(batches), each = batch_size)
+  spectrum <- lapply(chains, function(x) {
+    means <- rowsum(x[seq_along(groups), , drop = FALSE], groups) / batch_size
+    batch_size * apply(means, 2, stats::var)
+  })
+  long_run_var <- Reduce(`+`, spectrum) / length(chains)
+  if (any(long_run_var <= 0)) stop("Mean MCSE is undefined for zero batch-means variance")
+  draws <- do.call(rbind, chains)
+  posterior_sd <- apply(draws, 2, stats::sd)
+  mcse <- sqrt(long_run_var / nrow(draws))
+  parameters <- colnames(draws)
+  if (is.null(parameters)) parameters <- paste0("V", seq_len(ncol(draws)))
+  data.frame(parameter = parameters, mean = colMeans(draws), posterior_sd = posterior_sd,
+             ess_mean = (posterior_sd / mcse)^2, mcse_mean = mcse,
+             draws = nrow(draws), batch_size = batch_size, batches_per_chain = batches,
+             row.names = NULL)
 }

@@ -8,10 +8,17 @@ resampling, regression uncertainty, Bayesian models, study design, missing data,
 nonparametric and multivariate methods, and survival analysis. The focus is what
 data justify and which assumptions support a conclusion.
 
-**35 reusable functions · 15 guided R/Jupyter notebooks · matching R scripts ·
+**39 reusable functions · 15 guided R/Jupyter notebooks · matching R scripts ·
 automated mathematical/reference tests · reproducible experiments**
 
-![Coverage experiment](reports/figures/coverage.png)
+The new crossover capstone follows a question a benchmark owner could actually face.
+Across both software revisions, does the mean improve by at least 50 ms, and what
+happens to the slowest 5% of warm runs? It works through randomized revision order,
+paired device measurements and an intentionally naive run-level analysis. Read the
+[executed capstone](notebooks/14_latency_case_study.ipynb) or the
+[implementation and validation report](IMPROVEMENT_REPORT.md).
+
+![Simulation comparisons with Monte Carlo intervals](reports/studies/reference/comparisons.png)
 
 ## Start in five minutes
 
@@ -66,11 +73,10 @@ Rscript -e 'install.packages(c("jsonlite", "evaluate"), repos="https://cloud.r-p
 python scripts/execute_notebooks.py --batch
 ```
 
-Both runners fail on cell errors. The batch runner creates a fresh R process for
-each notebook, evaluates cells in order, and writes real R output and PNG plots
-into the notebook. The delivery was validated with this route because the build
-environment blocked IRkernel's socket setup. Interactive frontend behavior was
-not validated there; see [validation evidence](VALIDATION_REPORT.md).
+Both runners fail on cell errors. The saved notebooks were executed through
+nbclient in fresh IRkernel processes. A separate clean R batch execution checked
+the same cells. The interactive kernel protocol was exercised locally. Browser
+frontend controls were outside the validation run. [Validation evidence](VALIDATION_REPORT.md)
 
 ## Learning path
 
@@ -84,18 +90,34 @@ not validated there; see [validation evidence](VALIDATION_REPORT.md).
 | 05 | QR OLS, HC3, diagnostics, confidence versus prediction intervals | [Linear models](notebooks/05_linear_models_and_diagnostics.ipynb) |
 | 06 | Logistic IRLS, separation, odds ratios, Poisson GLM with exposure | [GLMs](notebooks/06_generalized_linear_models.ipynb) |
 | 07 | Conjugate Bayes, prior sensitivity, posterior predictive checks | [Bayesian inference](notebooks/07_bayesian_inference.ipynb) |
-| 08 | Gibbs sampling, partial pooling, variance priors, chain diagnostics | [Hierarchical models](notebooks/08_hierarchical_models.ipynb) |
+| 08 | Gibbs conditionals, partial pooling, quadrature, split R-hat, ESS and MCSE | [Hierarchical models](notebooks/08_hierarchical_models.ipynb) |
 | 09 | Noncentral-t power, multiplicity, peeking and stopping rules | [Study design](notebooks/09_power_multiplicity_and_peeking.ipynb) |
 | 10 | Huber location, MAR imputation, Rubin pooling, MNAR sensitivity | [Robustness](notebooks/10_robustness_and_missing_data.ipynb) |
 | 11 | ECDF, DKW simultaneous bands, KDE and rank-test interpretation | [Nonparametric](notebooks/11_nonparametric_inference.ipynb) |
 | 12 | Hotelling T-squared, covariance geometry and confidence regions | [Multivariate](notebooks/12_multivariate_inference.ipynb) |
 | 13 | Kaplan–Meier, censoring, Greenwood uncertainty | [Survival](notebooks/13_survival_and_censoring.ipynb) |
-| 14 | Synthetic software performance study with a practical threshold | [Case study](notebooks/14_latency_case_study.ipynb) |
+| 14 | Independent devices and randomized repeated measurements, mean and marginal p95 | [Case study](notebooks/14_latency_case_study.ipynb) |
 
 The advanced lessons assume basic probability and increasingly use calculus or
 matrix algebra. Each includes equations, working code, interpretation, a limitation
 or failure case, and an exercise. [Discussion solutions](docs/EXERCISE_SOLUTIONS.md)
 are included.
+
+## Studies to work through
+
+- **Resampling.** Enumerate all 27 ordered bootstrap samples of three readings,
+  construct three intervals from common draws, and check a large instrument offset.
+  [Bootstrap and permutation](notebooks/04_bootstrap_and_permutation.ipynb)
+- **Regression.** Rebuild an OLS fit from a six-row QR decomposition, delete each
+  point to reconstruct HC3, then take a logistic Newton step and inspect the line
+  search. [Linear models](notebooks/05_linear_models_and_diagnostics.ipynb) ·
+  [Generalized linear models](notebooks/06_generalized_linear_models.ipynb)
+- **Latent quantities.** Reconstruct a Gibbs sweep and compare posterior means with
+  integration. Draw one missing-data completion, derive its predictive variance and
+  pool the resulting estimates. [Hierarchy](notebooks/08_hierarchical_models.ipynb)
+  · [Missing data](notebooks/10_robustness_and_missing_data.ipynb)
+- **Repeated-sampling evidence.** Examine the study truths, failures, paired
+  comparisons and uncertainty in estimated coverage. [Experiment guide](docs/EXPERIMENTS.md)
 
 ## Implementation philosophy
 
@@ -119,6 +141,7 @@ python scripts/build_notebooks.py --check
 python scripts/execute_notebooks.py --batch
 ```
 
+- [Comparison studies](docs/EXPERIMENTS.md) have separate smoke, reference and full budgets.
 - [Reference experiment results](reports/results_summary.md), CSVs and figures are bundled.
 - [Validation report](VALIDATION_REPORT.md) records actual execution and its limits.
 - [Reproducibility guide](docs/REPRODUCIBILITY.md) documents seeds, environments, and commands.

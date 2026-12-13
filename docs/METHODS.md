@@ -53,13 +53,20 @@ first-order gradient, and local approximation quality remain the caller's respon
 and BCa intervals. Quantiles use R type 7. BCa uses a mid-rank convention for ties
 in bias correction and delete-one jackknife acceleration. Undefined acceleration
 and unstable adjusted probabilities raise errors. BCa accuracy is not assured for
-nonsmooth/discrete statistics or small samples. No block bootstrap, studentized
-bootstrap, or cluster resampler is exposed. The case study implements a pairs bootstrap
-explicitly using the same OLS function.
+nonsmooth/discrete statistics or small samples. The independent-device case study bootstraps rows for OLS.
+The crossover analysis resamples complete devices for two prespecified targets.
 
 **Permutation.** The statistic is a difference of means. Exact enumeration covers
 all fixed-group-size assignments up to 50,000 combinations. The Monte Carlo version
 draws assignments independently and uses (extreme+1)/(B+1). Ties count as extreme.
+For both observed and simulated assignments, subtract the pooled midrange
+(half the minimum plus half the maximum) then divide by the largest absolute
+centered reading when positive. Take the two group means separately to avoid
+subtracting a large selected-group sum from a pooled sum. On these coordinates
+both group means have magnitude at most one. Eight double machine epsilons allow
+for rounding of the two means and the contrast at the comparison boundary. Restore
+the reading units only for returned statistics. An all-tied pool has p = 1.
+If a contrast itself exceeds the finite double range, its returned value can overflow while the normalized tail count remains computable. Quantization lost in the input cannot be recovered by centering.
 Two-sided extremeness is absolute deviation from zero. Validity requires the stated
 exchangeability/randomization null, not merely equal means with arbitrary variances.
 
@@ -118,6 +125,25 @@ raise errors. No rank normalization, tail ESS, or convergence guarantee is claim
 The tests also compare posterior moments with one-dimensional numerical quadrature
 after analytically integrating mu, providing an independent sampler check.
 
+**Precision of posterior means.** For independent chains from a common stationary
+distribution, assume a finite second moment and a Markov chain CLT for the scalar
+quantity summarized. With n draws per chain and batch length b, take the sample
+variance of the nonoverlapping contiguous batch averages within each chain, multiply
+by b and average across chains to estimate the long-run variance L. Dividing L by
+the total retained draws N and taking a square root estimates MCSE. The reported
+posterior SD uses every draw and measures uncertainty in the posterior itself.
+Mean ESS is posterior variance divided by squared MCSE. Negative serial correlation
+can give ESS above N. Leftover draws contribute to the posterior mean and SD.
+Only full batches contribute to L. No batch crosses a chain boundary.
+
+The default integer-square-root batch length increases with the chain length and
+leaves at least four complete batches. Four is a computational minimum. A short
+chain, heavy tails or batches shorter than the dependence time can give an unstable
+estimate. Vary the batch length and examine the separate chain traces. A displaced
+chain can inflate the pooled posterior variance and distort ESS. Quantiles, tail
+probabilities and split R-hat answer other questions. Lesson 08 checks sampled
+means against a refined one-dimensional integration grid. See [Flegal and Jones](https://doi.org/10.1214/09-AOS735).
+
 ## 6. Design and multiplicity
 
 **Power.** Exact noncentral-t calculation for the specified equal-size, common-SD,
@@ -132,8 +158,11 @@ appropriate positive dependence; BY is more conservative under general dependenc
 
 **Peeking experiment.** Every repetition generates a full pair of null samples,
 then evaluates their accumulating prefixes. Fixed, unadjusted-peeking, and
-Bonferroni-over-prespecified-looks rules use the same data. This is an experiment
-about procedures, not a sequential testing API.
+Bonferroni-over-prespecified-looks rules use the same data. With a nonzero first-arm mean the same experiment measures power.
+`return_trials = TRUE` retains the first crossing (or the final look), the sample
+size used and the Welch interval at that look. Bonferroni uses alpha divided by the
+number of looks for both the test and its interval. All size and coverage
+interpretations inherit Welch's reference approximation.
 
 ## 7. Robustness and missing data
 
@@ -182,3 +211,21 @@ kind and restores prior RNG state, including seed absence and error exits.
 
 Simulation findings apply to the model actually generated. A precisely estimated
 failure rate in the wrong model is not evidence about a real application.
+
+## 10. Repeated measurements and simulation experiments
+
+Independent sampling units in the crossover are devices. Mean analysis uses paired
+device differences. For each revision the p95 is the inverse of the marginal
+uniform-device, uniform-warm-run CDF at 0.95. A balanced retained design makes the
+empirical CDF the pooled row CDF. At fixed device count the estimator can be coarse
+in the upper tail. Averaging device quantiles would define a different target.
+Resampling an integer vector of device multiplicities gives each selected device
+all its warm measurements in both periods, including its realized order. Percentile
+endpoints use type 7 on bootstrap statistics. The p95 statistic inside each resample
+uses type 1. The paired t interval uses D−1 degrees of freedom and is approximate
+for skewed device differences. A cluster bootstrap also needs enough independent
+devices to represent their population. The `iid_runs` comparator breaks the pairing.
+
+The study design, assumptions, performance denominators and computational budgets
+are specified in [Experiments](EXPERIMENTS.md). The numerical truth for each latency
+metric is derived in [the crossover lesson](../lessons/14_latency_case_study.md).

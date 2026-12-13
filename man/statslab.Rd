@@ -31,6 +31,10 @@
 \alias{simulate_coverage}
 \alias{simulate_latency}
 \alias{simulate_peeking}
+\alias{mcmc_mean_diagnostics}
+\alias{simulate_repeated_latency}
+\alias{repeated_latency_truth}
+\alias{paired_latency}
 \alias{split_rhat}
 \alias{variance_interval}
 \alias{welch_test}
@@ -68,7 +72,12 @@ rubin_pool(estimates, variances, level = 0.95, df_complete = Inf)
 sample_size_two_sample(effect, sd = 1, power = 0.8, alpha = 0.05, max_n = 1e7)
 simulate_coverage(n = 30, reps = 1000, distribution = c("normal", "exponential"), level = 0.95, seed = 1)
 simulate_latency(n = 240, seed = 314)
-simulate_peeking(looks = seq(20, 200, 20), reps = 1000, alpha = 0.05, seed = 1)
+simulate_peeking(looks = seq(20, 200, 20), reps = 1000, alpha = 0.05, seed = 1,
+    effect = 0, return_trials = FALSE)
+mcmc_mean_diagnostics(chains, batch_size = NULL)
+simulate_repeated_latency(devices = 24, runs = 12, seed = 1401)
+repeated_latency_truth()
+paired_latency(data, B = 999, level = 0.95, seed = 1402)
 split_rhat(chains)
 variance_interval(x, level = 0.95)
 welch_test(x, y, null = 0, level = 0.95)
@@ -85,6 +94,11 @@ with_seed(seed, code)
 \item{b0}{Positive inverse-gamma scale for the between-group variance.}
 \item{beta}{Positive Beta prior shape; for predictive counts alpha/beta may be posterior shapes.}
 \item{beta0}{Positive prior inverse-gamma scale (reciprocal gamma rate).}
+\item{batch_size}{Rows per nonoverlapping batch. NULL uses floor(sqrt(n)) capped at floor(n/4). At least four batches per chain are required.}
+\item{devices}{Number of independent crossover devices, at least two.}
+\item{runs}{Positive number of retained warm runs per device and revision. Each period also has one cold run.}
+\item{data}{Balanced crossover data frame with device, run, revision (0/1), and positive latency_ms. Run zero is excluded.}
+\item{return_trials}{Return one estimate, interval, rejection and stopping sample size per replicate and rule when TRUE.}
 \item{burn}{Nonnegative number of discarded Gibbs warmup iterations.}
 \item{chains}{List of equal-sized numeric MCMC matrices with columns representing parameters.}
 \item{code}{R expression evaluated within a restored random-number context.}
@@ -163,7 +177,11 @@ with_seed(seed, code)
 \strong{sample_size_two_sample}: Smallest common integer per-arm n achieving target power for a nonzero effect; max_n caps search.\cr
 \strong{simulate_coverage}: Coverage experiment for t intervals under normal(0,1) or exponential(rate=1) data.\cr
 \strong{simulate_latency}: Synthetic independent-device startup data with randomized revision and heteroskedastic normal noise.\cr
-\strong{simulate_peeking}: Compare three rules on accumulating IID null samples. looks must increase strictly.\cr
+\strong{simulate_peeking}: Compare fixed and early-stopping rules on accumulating unit-normal samples with first-arm mean effect and second-arm mean zero. looks must increase strictly.\cr
+\strong{mcmc_mean_diagnostics}: Estimate long-run variance by nonoverlapping within-chain batch means. Requires independent stationary chains with common target, finite moments and a mean CLT. Only complete batches enter the variance estimate. All draws enter the reported mean. Short batches can miss long dependence.\cr
+\strong{simulate_repeated_latency}: Two randomized periods with lognormal device intercept, device revision effect and revision-specific warm-run noise. Period two is faster. Each period includes a cold start.\cr
+\strong{repeated_latency_truth}: Marginal warm-run population mean and p95 differences, averaged over devices and randomized period. Quantiles invert the two-period mixture CDF.\cr
+\strong{paired_latency}: Paired device means and inverse-empirical-CDF marginal p95s. Percentile intervals resample devices intact. iid_runs is an intentional pseudoreplication demonstration.\cr
 \strong{split_rhat}: Classical split R-hat for at least two equal-sized numeric chain matrices (>=8 rows); not rank normalized.\cr
 \strong{variance_interval}: Exact normal-model variance interval; positive sample variance required.\cr
 \strong{welch_test}: Two-sided independent-sample Welch test; effect direction is mean(x) - mean(y).\cr
@@ -176,7 +194,7 @@ All core functions reject nonfinite inputs. Missing values are accepted only by 
 \strong{anova_oneway}: List: statistic, df, p.value, ss_between, ss_within.\cr
 \strong{beta_binomial}: List: alpha, beta, mean, variance, equal-tail credible_interval.\cr
 \strong{beta_binomial_predictive}: Data frame: successes (0 through m), probability.\cr
-\strong{bootstrap_ci}: List: estimate, conf.int, se, bias, draws, method. BCa rejects undefined acceleration.\cr
+\strong{bootstrap_ci}: List: estimate, conf.int, se, bias, draws, method, quantile probs and BCa z0 and acceleration (NULL for other methods).\cr
 \strong{delta_method}: Named estimate, se, lower, upper on the transformed scale.\cr
 \strong{ecdf_band}: Data frame: x, ecdf, lower, upper; extend as step functions with the documented tail conventions.\cr
 \strong{exponential_lr_interval}: Named lower/upper rate endpoints.\cr
@@ -202,6 +220,10 @@ All core functions reject nonfinite inputs. Missing values are accepted only by 
 \strong{simulate_coverage}: One-row frame: distribution, n, estimate, mcse, lower, upper, repetitions, mean_width.\cr
 \strong{simulate_latency}: Data frame: device_age, revision, load, latency_ms.\cr
 \strong{simulate_peeking}: Data frame: method, estimate, mcse, lower, upper, repetitions.\cr
+\strong{mcmc_mean_diagnostics}: Data frame with parameter, mean, posterior_sd, ess_mean, mcse_mean, draws, batch_size and batches_per_chain. Mean ESS may exceed total draws.\cr
+\strong{simulate_repeated_latency}: One synthetic observation per row with device, period, revision, run and latency_ms.\cr
+\strong{repeated_latency_truth}: Named numeric vector (mean and p95), new minus old in milliseconds.\cr
+\strong{paired_latency}: Five rows with target, method, estimate, lower and upper for paired_t (mean), device_boot and iid_runs (both targets).\cr
 \strong{split_rhat}: One numeric diagnostic per matrix column. Constant within-chain coordinates rejected.\cr
 \strong{variance_interval}: Named lower/upper variance endpoints.\cr
 \strong{welch_test}: List: estimate, se, statistic, df, p.value, conf.int.\cr

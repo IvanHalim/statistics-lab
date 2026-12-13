@@ -1,10 +1,59 @@
 {
-  "notebooks": 15,
-  "code_cells": 55,
-  "public_functions": 35,
-  "tests_passed": 78,
+  "date": "2026-12-06",
+  "baseline": {
+    "commit": "046498a6b4103aa1c602a2db8fefb2e90f8cf127",
+    "tests_passed": 78,
+    "batch_notebooks": 15,
+    "code_cells": 55,
+    "plain_R_scripts": 15,
+    "package_check": "OK",
+    "byte_matches_local_baseline_runs": 6,
+    "byte_matches_historical_Debian_files": 2
+  },
+  "package_version": "1.1.0",
+  "public_functions": 39,
+  "tests_passed": 96,
   "tests_failed": 0,
+  "reporting_tests_passed": 6,
+  "base_only_tests": "passed",
   "plain_R_scripts": 15,
+  "kernel": {
+    "notebooks": 15,
+    "code_cells": 74,
+    "png_outputs": 29,
+    "format_valid": true,
+    "consecutive_execution": true
+  },
+  "batch": {
+    "notebooks": 15,
+    "code_cells": 74,
+    "png_outputs": 67,
+    "format_valid": true,
+    "consecutive_execution": true
+  },
   "package_check": "OK",
-  "reference_files_reproduced": 6
+  "kernel_transport": "IRkernel via nbclient on local loopback",
+  "browser_UI": "not exercised",
+  "reproduced_release_numerical_files": 10,
+  "reproduced_reference_profile_files": 7,
+  "studies": {
+    "smoke": {
+      "method_scenario_rows": 56,
+      "datasets_per_scenario": 12,
+      "attempts": 672,
+      "failed_interval_attempts": 8
+    },
+    "reference": {
+      "method_scenario_rows": 56,
+      "datasets_per_scenario": 400,
+      "attempts": 22400,
+      "failed_interval_attempts": 294
+    },
+    "full": {
+      "method_scenario_rows": 56,
+      "datasets_per_scenario": 2000,
+      "attempts": 112000,
+      "failed_interval_attempts": 1484
+    }
+  }
 }

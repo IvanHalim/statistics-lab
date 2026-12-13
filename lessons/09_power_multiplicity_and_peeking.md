@@ -68,6 +68,7 @@ independent dataset at every look would answer a different question. The final-l
 rule, unadjusted stop-on-significance rule, and Bonferroni-over-looks rule are distinct tests.
 
 ```r
+par(bg = "white")
 peeking <- simulate_peeking(looks = seq(20, 200, 20), reps = 1500, seed = 92)
 print(peeking)
 barplot(peeking$estimate, names.arg = c("Fixed", "Peeking", "Adjusted"),
@@ -78,6 +79,25 @@ abline(h = 0.05, lty = 2)
 
 Bonferroni across a prespecified finite set of looks is conservative and simple;
 this is not an implementation of efficient group-sequential boundaries or always-valid inference.
+
+### Estimate the effect at the time you stop
+
+Simulate a population mean difference of 0.4 with unit normal noise in each arm.
+Every rule receives the same accumulating observations. At the selected look,
+report the difference, its interval and the per-arm sample size. The Bonferroni
+rule uses its per-look adjusted interval. For unadjusted peeking, unusually
+large early estimates preferentially trigger stopping.
+
+```r
+trials <- simulate_peeking(reps = 400, seed = 93, effect = 0.4, return_trials = TRUE)
+performance <- lapply(split(trials, trials$method), function(g) {
+  hit <- g$lower <= 0.4 & g$upper >= 0.4
+  c(attempts = nrow(g), bias = mean(g$estimate) - 0.4, bias_mcse = sd(g$estimate) / sqrt(nrow(g)),
+    coverage = mean(hit), coverage_mcse = sd(hit) / sqrt(nrow(g)),
+    power = mean(g$reject), mean_per_arm = mean(g$n_per_arm))
+})
+print(do.call(rbind, performance))
+```
 
 **Exercise:** If you try 20 outcomes and report only the smallest p-value, why is
 the reported analysis incomplete even if you never looked at results early?

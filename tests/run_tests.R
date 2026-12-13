@@ -2,7 +2,7 @@
 if (file.exists("scripts/load_lab.R")) source("scripts/load_lab.R") else library(statslab)
 passed <- failed <- 0L
 test <- function(name, code) {
-  tryCatch({ force(code); passed <<- passed + 1L; cat("PASS", name, "\n") },
+  tryCatch({ force(code); passed <<- passed + 1L; cat(sprintf("PASS %s\n", name)) },
            error = function(e) { failed <<- failed + 1L; cat("FAIL", name, ":", conditionMessage(e), "\n") })
 }
 near <- function(actual, expected, tol = 1e-9) {
@@ -215,6 +215,22 @@ test("MC Wilson intervals valid at zero events", {
   f <- mc_summary(rep(0, 100)); stopifnot(f$lower == 0, f$upper > 0)
 })
 test("synthetic data generation reproducible", stopifnot(identical(simulate_latency(), simulate_latency())))
+test("stopping rules retain paired paths and the correct interval at a single look", {
+  path <- simulate_peeking(looks = 25, reps = 10, seed = 301, effect = 0.4, return_trials = TRUE)
+  first <- with_seed(301, t.test(rnorm(25, 0.4), rnorm(25)))
+  near(path$estimate[1], diff(first$estimate) * -1)
+  near(c(path$lower[1], path$upper[1]), first$conf.int)
+  stopifnot(all(path$n_per_arm == 25), all(path$reject == (path$lower > 0 | path$upper < 0)))
+  a <- path[path$method == "fixed", ]; b <- path[path$method == "bonferroni_looks", ]
+  near(a$upper, b$upper)
+})
+test("early stopping and critical values reproduce the published aggregate", {
+  d <- simulate_peeking(reps = 30, return_trials = TRUE)
+  ref <- simulate_peeking(reps = 30)
+  near(ref$estimate, vapply(ref$method, function(m) mean(d$reject[d$method == m]), numeric(1)))
+  stopifnot(all(d$reject == (d$lower > 0 | d$upper < 0)),
+            all(d$n_per_arm[d$method == "fixed"] == 200))
+})
 # Input failures are part of the public contract.
 test("reject missing and infinite inference data", { errors(mean_interval(c(1, NA))); errors(welch_test(c(1, Inf), y)) })
 test("reject zero-variance t and variance intervals", { errors(mean_interval(rep(3, 5))); errors(variance_interval(rep(3, 5))) })
@@ -231,5 +247,182 @@ test("reject invalid p-values and designs", { errors(adjust_pvalues(c(-1, 0.2)))
 test("reject zero MAD and invalid missing data", { errors(huber_location(rep(1, 5))); errors(impute_normal_mean(X, d$y)) })
 test("reject singular multivariate covariance", errors(hotelling_test(cbind(1:5, 1:5))))
 test("reject invalid survival outcomes", { errors(kaplan_meier(c(-1, 2), c(0, 1))); errors(kaplan_meier(1:2, c(1, 2))) })
+# Integer numerators let us classify assignments independently of the
+# production floating-point statistic. Enumerate Boolean masks instead of combn.
+perm_oracle <- function(x, y, alt) {
+  z <- c(x, y); n <- length(z); nx <- length(x); ny <- length(y)
+  masks <- lapply(0:(2^n - 1), function(k) as.logical(intToBits(k)[seq_len(n)]))
+  masks <- Filter(function(mask) sum(mask) == nx, masks)
+  numerator <- function(mask) ny * sum(z[mask]) - nx * sum(z[!mask])
+  nums <- vapply(masks, numerator, numeric(1))
+  obs <- ny * sum(x) - nx * sum(y)
+  extreme <- switch(alt, two.sided = abs(nums) >= abs(obs), less = nums <= obs,
+                    greater = nums >= obs)
+  list(p = mean(extreme), draws = sort(nums / (nx * ny)), estimate = obs / (nx * ny))
+}
+test("regression: common offset preserves the reported exact inference", {
+  for (shift in c(0, -1e15, 1e15)) {
+    f <- permutation_test(0:2 + shift, 10:12 + shift)
+    near(f$p.value, 2/20); near(f$estimate, -10)
+  }
+})
+test("exact ties, unequal arms, units and all tails agree with integer masks", {
+  for (groups in list(list(c(0, 0, 1), c(1, 2)), list(c(-2, 1), c(0, 0, 4, 5)),
+                      list(c(0, 1), c(0, 0, 1)), list(c(4, 4), c(4, 4, 4)))) {
+    for (alt in c("two.sided", "less", "greater")) {
+      ref <- perm_oracle(groups[[1]], groups[[2]], alt)
+      for (units in c(1e-110, 1, 1024, 1e100)) {
+        shift <- if (units == 1 || units == 1024) 1e15 else 0
+        f <- permutation_test(groups[[1]] * units + shift, groups[[2]] * units + shift,
+                              alternative = alt)
+        near(f$p.value, ref$p); near(sort(as.numeric(f$draws)) / units, ref$draws)
+        near(f$estimate / units, ref$estimate)
+      }
+    }
+  }
+})
+test("centered tolerance distinguishes nearby unequal permutation statistics", {
+  v <- c(0, 1e-9, 1, 2, 4)
+  for (alt in c("two.sided", "greater", "less")) {
+    f <- permutation_test(v[1:2], v[3:5], alternative = alt)
+    ref <- perm_oracle(round(v[1:2] * 1e9), round(v[3:5] * 1e9), alt)
+    near(f$p.value, ref$p)
+  }
+})
+test("Monte Carlo tails reproduce independent sampled integer assignments and plus-one", {
+  z <- c(0, 1, 1, 4, 7, 10, 10); nx <- 3; ny <- 4; B <- 499
+  nums <- with_seed(707, replicate(B, {
+    sel <- sample.int(length(z), nx)
+    ny * sum(z[sel]) - nx * sum(z[-sel])
+  }))
+  obs <- ny * sum(z[1:nx]) - nx * sum(z[-(1:nx)])
+  set.seed(608); saved <- .Random.seed
+  for (alt in c("two.sided", "less", "greater")) {
+    b <- sum(switch(alt, two.sided = abs(nums) >= abs(obs), less = nums <= obs, greater = nums >= obs))
+    for (shift in c(0, 1e15)) {
+      f <- permutation_test(z[1:nx] + shift, z[-(1:nx)] + shift, B, alt, exact = FALSE, seed = 707)
+      near(f$draws, nums / (nx * ny)); near(f$p.value, (b + 1) / (B + 1))
+      stopifnot(!f$exact, f$permutations == B, identical(saved, .Random.seed))
+    }
+  }
+})
+test("permutation modes preserve RNG kind and missing caller seed", {
+  original_kind <- RNGkind()
+  original_seed <- .Random.seed
+  tryCatch({
+    RNGkind("L'Ecuyer-CMRG")
+    rm(".Random.seed", envir = .GlobalEnv)
+    permutation_test(1:3, 4:6, exact = TRUE)
+    permutation_test(1:3, 4:6, B = 19, exact = FALSE, seed = 23)
+    stopifnot(!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE))
+    stopifnot(RNGkind()[1] == "L'Ecuyer-CMRG")
+  }, finally = {
+    do.call(RNGkind, as.list(original_kind))
+    assign(".Random.seed", original_seed, envir = .GlobalEnv)
+  })
+})
+test("permutation comparisons survive extreme units and a constant pool", {
+  tiny <- .Machine$double.xmin
+  near(permutation_test(c(1, 2) * tiny, c(3, 4) * tiny)$p.value, 1/3)
+  near(permutation_test(c(-1.7e308, -1.6e308), c(1.6e308, 1.7e308))$p.value, 1/3)
+  near(permutation_test(rep(1e308, 2), rep(1e308, 3))$p.value, 1)
+})
+test("BCa mean acceleration and tie-adjusted levels have independent formulas", {
+  x <- c(1, 1, 2, 5, 10)
+  fit <- bootstrap_ci(x, B = 1999, method = "bca", seed = 9)
+  u <- x - mean(x); a <- sum(u^3) / (6 * sum(u^2)^1.5)
+  z0 <- qnorm(mean(fit$draws < mean(x)) + mean(fit$draws == mean(x))/2)
+  z <- qnorm(c(0.025, 0.975))
+  p <- pnorm(z0 + (z0 + z)/(1 - a * (z0 + z)))
+  near(fit$acceleration, a); near(fit$z0, z0); near(fit$probs, p)
+  near(fit$conf.int, quantile(fit$draws, p))
+  near(bootstrap_ci(x*1e-110, B = 199, method = "bca")$acceleration, a)
+})
+test("batch-means MCSE matches a hand calculation and retains remainder in mean", {
+  a <- matrix(c(0, 2, 1, 3, 4, 2, 6, 4, 9), ncol = 1)
+  b <- a + 1
+  f <- mcmc_mean_diagnostics(list(a, b), batch_size = 2)
+  near(f$mcse_mean^2, 2 * var(c(1, 2, 3, 5)) / 18)
+  near(f$mean, mean(c(a, b))); near(f$ess_mean * f$mcse_mean^2, var(c(a, b)))
+  stopifnot(f$batches_per_chain == 4, f$draws == 18)
+})
+test("IID batch-means ESS and MCSE agree with independent-draw theory", {
+  chains <- with_seed(292, lapply(1:4, function(i) matrix(rnorm(16384), ncol = 1)))
+  f <- mcmc_mean_diagnostics(chains)
+  stopifnot(abs(f$mcse_mean * sqrt(f$draws) - 1) < 0.12,
+            abs(f$ess_mean / f$draws - 1) < 0.24)
+})
+test("AR(1) mean ESS tracks the known long-run variance for both signs", {
+  for (phi in c(0.8, -0.5)) {
+    chains <- with_seed(294, lapply(1:4, function(i)
+      matrix(arima.sim(list(ar = phi), n = 16384, sd = sqrt(1 - phi^2)), ncol = 1)))
+    f <- mcmc_mean_diagnostics(chains)
+    truth <- (1 + phi) / (1 - phi)
+    stopifnot(abs(f$mcse_mean / sqrt(truth / f$draws) - 1) < 0.15,
+              abs(f$ess_mean / (f$draws / truth) - 1) < 0.28)
+  }
+})
+test("MCMC diagnostics reject uninformative batches and inconsistent chain coordinates", {
+  a <- matrix(1:40, 20, dimnames = list(NULL, c("mu", "tau2")))
+  errors(mcmc_mean_diagnostics(list(a, a[, 2:1])))
+  errors(mcmc_mean_diagnostics(list(a, a), batch_size = 6))
+  errors(mcmc_mean_diagnostics(list(a * 0, a * 0)))
+  errors(split_rhat(list(a, a[-1, ])))
+})
+test("proper imputations match analytic conditional mean and predictive variance", {
+  z <- seq(-1, 1, length.out = 30)
+  y <- with_seed(110, 5 + 2*z + rnorm(30))
+  y[seq(2, 30, by = 3)] <- NA_real_
+  A <- cbind(1, z); obs <- !is.na(y); fit <- lm(y ~ z, subset = obs)
+  c_m <- colSums(A[!obs, , drop = FALSE]); H <- summary(fit)$cov.unscaled
+  target <- (sum(y[obs]) + sum(c_m * coef(fit))) / length(y)
+  v <- deviance(fit)/(df.residual(fit)-2) *
+    (sum(!obs) + drop(crossprod(c_m, H %*% c_m))) / length(y)^2
+  out <- impute_normal_mean(A, y, m = 4000, seed = 111)
+  stopifnot(abs(mean(out$estimates) - target) < 5*sqrt(v/4000))
+  near(var(out$estimates), v, 0.10)
+})
+test("crossover has randomized order, two periods and one cold run per revision", {
+  d <- simulate_repeated_latency(40, 5, seed = 711)
+  stopifnot(identical(d, simulate_repeated_latency(40, 5, seed = 711)),
+            nrow(d) == 40 * 2 * 6, all(table(d$device, d$revision) == 6),
+            all(table(d$device[d$run == 0]) == 2),
+            length(unique(d$revision[d$period == 1])) == 2)
+  stopifnot(all(tapply(d$revision, list(d$device, d$period), function(x) length(unique(x))) == 1))
+})
+test("warm-only analysis agrees with paired t and explicit resampling of whole devices", {
+  d <- simulate_repeated_latency(6, 3, seed = 55)
+  w <- subset(d, run > 0); blocks <- split(w, w$device)
+  calc <- function(rows) {
+    a <- rows$latency_ms[rows$revision == 1]; b <- rows$latency_ms[rows$revision == 0]
+    c(mean = mean(a) - mean(b), p95 = unname(quantile(a, .95, type = 1) - quantile(b, .95, type = 1)))
+  }
+  draws <- with_seed(14, replicate(199, {
+    chosen <- sample.int(6, 6, replace = TRUE)
+    calc(do.call(rbind, blocks[chosen]))
+  }))
+  fit <- paired_latency(d, B = 199, seed = 14)
+  ends <- t(apply(draws, 1, quantile, c(.025, .975)))
+  cb <- fit[fit$method == "device_boot", ]
+  near(cb$estimate, calc(w)); near(as.matrix(cb[c("lower", "upper")]), ends)
+  paired <- t.test(vapply(blocks, function(z) calc(z)["mean"], numeric(1)))
+  near(c(fit$lower[1], fit$upper[1]), paired$conf.int)
+  d$latency_ms[d$run == 0] <- 1e8; near(paired_latency(d, 199, seed = 14)$upper, fit$upper)
+})
+test("repeated study truth agrees with a large independent sample of device clusters", {
+  d <- subset(simulate_repeated_latency(40000, 1, 641), run == 1)
+  by_arm <- split(d$latency_ms, d$revision)
+  contrast <- function(fun) fun(by_arm[[2]]) - fun(by_arm[[1]])
+  truth <- repeated_latency_truth()
+  stopifnot(abs(contrast(mean) - truth["mean"]) < 6,
+            abs(contrast(function(x) unname(quantile(x, .95))) - truth["p95"]) < 13,
+            truth["mean"] < -50, truth["p95"] > 0)
+})
+test("paired latency validates whole devices, balance, number and measurement units", {
+  d <- simulate_repeated_latency(4, 3)
+  errors(paired_latency(d[-2, ])); errors(paired_latency(rbind(d, d[2, ])))
+  errors(paired_latency(subset(d, device == 1)))
+  d$latency_ms[1] <- -1; errors(paired_latency(d))
+})
 cat(sprintf("\nRESULT: %d passed, %d failed\n", passed, failed))
 if (failed > 0L) stop("Test suite failed", call. = FALSE)

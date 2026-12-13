@@ -15,6 +15,38 @@ stopifnot(max(abs(custom$coefficients - coef(reference))) < 1e-6)
 print(c(iterations = custom$iterations, loglik = custom$loglik))
 
 
+x8 <- c(-2, -1, -1, 0, 0, 1, 1, 2)
+y8 <- c(0, 0, 1, 0, 1, 0, 1, 1)
+A <- cbind(1, x8)
+eta <- rep(0, length(y8))
+p <- plogis(eta)
+w <- p * (1 - p)
+score <- drop(crossprod(A, y8 - p))
+info <- crossprod(A, w * A)
+step <- solve(info, score)
+working_y <- eta + (y8 - p) / w
+wls <- lm.wfit(A, working_y, w)$coefficients
+ref_ll <- function(b) sum(dbinom(y8, 1, plogis(drop(A %*% b)), log = TRUE))
+print(rbind(score = score, newton_step = step, weighted_ls_step = wls,
+            converged = logistic_irls(A, y8)$coefficients))
+print(c(start = ref_ll(c(0, 0)), after_step = ref_ll(step)))
+stopifnot(max(abs(step - wls)) < 1e-12, ref_ll(step) > ref_ll(c(0, 0)))
+
+
+bad <- c(0, 4)
+eta <- drop(A %*% bad)
+p <- plogis(eta)
+direction <- solve(crossprod(A, A * (p * (1 - p))), crossprod(A, y8 - p))
+fractions <- 2^-(0:8)
+ll <- vapply(fractions, function(s) ref_ll(bad + s * direction), numeric(1))
+accepted <- which(ll >= ref_ll(bad))[1]
+print(data.frame(step_fraction = fractions[seq_len(accepted)], loglik = ll[seq_len(accepted)]))
+stopifnot(accepted > 1, is.finite(ll[accepted]))
+huge <- c(-1000, 1000)
+print(pmax(huge, 0) + log1p(exp(-abs(huge))))
+
+
+par(bg = "white")
 se <- sqrt(diag(custom$vcov))
 print(data.frame(term = names(custom$coefficients), odds_ratio = exp(custom$coefficients),
                  lower = exp(custom$coefficients - qnorm(0.975) * se),

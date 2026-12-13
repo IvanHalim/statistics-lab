@@ -15,6 +15,7 @@ plot(p, dbeta(p, 1, 1), type = "l", lty = 2, ylim = c(0, 6), xlab = "Probability
 lines(p, dbeta(p, posteriors$uniform$alpha, posteriors$uniform$beta), col = "#195d73", lwd = 2)
 
 
+par(bg = "white")
 post <- posteriors$uniform
 predictive <- beta_binomial_predictive(30, post$alpha, post$beta)
 plug_in <- dbinom(predictive$successes, 30, post$mean)
@@ -31,6 +32,7 @@ print(nig)
 stopifnot(diff(nig$predictive_interval) > diff(nig$mean_interval))
 
 
+par(bg = "white")
 replicated_ranges <- with_seed(72, replicate(1500, {
   sigma2 <- 1 / rgamma(1, shape = nig$alpha, rate = nig$beta)
   mu <- rnorm(1, nig$mean, sqrt(sigma2 / nig$kappa))

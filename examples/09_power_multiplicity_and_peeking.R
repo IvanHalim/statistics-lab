@@ -34,9 +34,20 @@ print(summary)
 print(mcse)
 
 
+par(bg = "white")
 peeking <- simulate_peeking(looks = seq(20, 200, 20), reps = 1500, seed = 92)
 print(peeking)
 barplot(peeking$estimate, names.arg = c("Fixed", "Peeking", "Adjusted"),
         col = c("#195d73", "#d98c35", "#607c58"), ylim = c(0, 0.3),
         ylab = "Estimated null rejection rate", main = "The analysis rule is part of the design")
 abline(h = 0.05, lty = 2)
+
+
+trials <- simulate_peeking(reps = 400, seed = 93, effect = 0.4, return_trials = TRUE)
+performance <- lapply(split(trials, trials$method), function(g) {
+  hit <- g$lower <= 0.4 & g$upper >= 0.4
+  c(attempts = nrow(g), bias = mean(g$estimate) - 0.4, bias_mcse = sd(g$estimate) / sqrt(nrow(g)),
+    coverage = mean(hit), coverage_mcse = sd(hit) / sqrt(nrow(g)),
+    power = mean(g$reject), mean_per_arm = mean(g$n_per_arm))
+})
+print(do.call(rbind, performance))

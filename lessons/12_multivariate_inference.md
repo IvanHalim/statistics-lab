@@ -26,6 +26,7 @@ in a low-variance direction can be more surprising than a larger change along a
 high-variance direction. Transforming coordinates invertibly does not change T-squared.
 
 ```r
+par(bg = "white")
 A <- matrix(c(2, 1, -1, 3), 2)
 stopifnot(abs(hotelling_test(X)$statistic - hotelling_test(X %*% A)$statistic) < 1e-8)
 n <- nrow(X); p <- ncol(X)

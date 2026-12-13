@@ -1,1 +1,35 @@
-Regenerated 4 result CSVs, latency dataset, 2 figures, summary and session information.
+Executed Rscript --vanilla scripts/regenerate_results.R in two baseline directories and two release directories.
+Baseline commit 046498a6b4103aa1c602a2db8fefb2e90f8cf127
+Local R 4.5.3 on arm64 macOS. The committed output was produced on Debian with R 4.5.0.
+
+Baseline cross-platform comparison against the committed files
+file | byte match | max absolute numeric difference
+reports/coverage.csv | False | 1.0408341e-17
+reports/peeking.csv | True | 0
+reports/power.csv | False | 2.110534e-13
+reports/latency_coefficients.csv | False | 1.0089707e-12
+reports/results_summary.md | True | n/a
+data-examples/latency.csv | False | 1.0004442e-11
+
+Same-runtime release repeat. SHA-256 values apply to both runs.
+8353e8637dd2f1e42b10cef63fd632b61fc3232ef475b0f8e2933645c7470077  reports/coverage.csv
+6ce91104110ac23027894d2d8b687517e12ae857610c5b3a86fc8cf35e7dc2fc  reports/peeking.csv
+425a476bc0e8f8bc4bd7e506e9aa5df0dee6f00724f4da0241b9d23c4578eb48  reports/power.csv
+bfefce6ca892ddb703b726781be0b9bd7adeeca3b1a501ec24c157693fda3210  reports/latency_coefficients.csv
+9699dc216a515297931c82c7f9fb433317bc4faa7c82d94b145986f3debd8e97  reports/results_summary.md
+a686628cb44313415a2d91aa14bfa32d68edfda33a7208edc7a4f06f0e2a40ca  data-examples/latency.csv
+9bb6c37c0105eafd357cd111d7a8f6b62e23edf38225dd2c244d1e350a2735d5  reports/peeking_at_stop.csv
+8c31c252915192f6b48d0e7807bbc02043801cb01561712279f805c681f8c745  reports/repeated_latency.csv
+459515248e403f3eb4ff09444dea91e204b8b31c138a27a32b4ab3a4304a340f  data-examples/repeated_latency.csv
+b3c496a6f69005788d6604774ab039e88339b25274483d44c01c431def81e1dd  reports/mcmc_diagnostics.csv
+
+Independent reference-profile repeat, including the compressed replicate data.
+82b85431c0582ba20b4c2242b8a09f709b1ec663414d4c9d9e162bfc0b914dae  reports/studies/reference/comparisons.png
+9b6496ff66b9158e1505e02ed39b90f50600b2fa67e9edc8b600c2458aae6a7a  reports/studies/reference/configuration.txt
+63ec33a5e0b615ed1d106537d534ed1763eafc7237ada7ac4e620fddd06435c8  reports/studies/reference/device_allocation.csv
+c935bac2b3bb427a79dc4c7e54c9cd1879e7b1b3460af7359c0102d09790f16b  reports/studies/reference/failures.csv
+4c7138777f98da988747b280ba01257be568b22bc5f09216ccc0165f5705d67f  reports/studies/reference/paired_coverage.csv
+3d487b40ec10a98aaee535652109f5373c38937edd4073ff0d224f7513c6565e  reports/studies/reference/performance.csv
+d21789767ed83310fd696dc500ac7159e18ca77d352db5223b8c8f1b4deeb53a  reports/studies/reference/replicates.csv.gz
+
+Full-profile summary audited against its 112,000 saved attempts. It was run once.

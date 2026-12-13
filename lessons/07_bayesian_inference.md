@@ -30,6 +30,7 @@ $P(K_{new}=j)=\binom mj B(a'+j,b'+m-j)/B(a',b')$.
 Plugging the posterior mean into a binomial distribution omits parameter uncertainty.
 
 ```r
+par(bg = "white")
 post <- posteriors$uniform
 predictive <- beta_binomial_predictive(30, post$alpha, post$beta)
 plug_in <- dbinom(predictive$successes, 30, post$mean)
@@ -62,6 +63,7 @@ replicate a dataset. Compare a statistic chosen to reveal a model weakness.
 Here the sample range checks tail behavior, imperfectly and with limited power.
 
 ```r
+par(bg = "white")
 replicated_ranges <- with_seed(72, replicate(1500, {
   sigma2 <- 1 / rgamma(1, shape = nig$alpha, rate = nig$beta)
   mu <- rnorm(1, nig$mean, sqrt(sigma2 / nig$kappa))

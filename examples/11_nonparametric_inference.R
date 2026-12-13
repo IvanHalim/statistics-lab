@@ -13,6 +13,7 @@ lines(band$x, band$upper, type = "s", col = "#d98c35")
 curve(pexp(x), add = TRUE, lty = 2, lwd = 2)
 
 
+par(bg = "white")
 base <- density(x)
 plot(base, col = "#195d73", lwd = 2, main = "Bandwidth changes the story", xlab = "Value")
 lines(density(x, bw = base$bw / 2), col = "#d98c35")
