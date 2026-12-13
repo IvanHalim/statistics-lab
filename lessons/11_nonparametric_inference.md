@@ -33,6 +33,7 @@ describe sample noise. We use R's established `density()` implementation, and ma
 the bandwidth choice visible rather than presenting one smoothed curve as truth.
 
 ```r
+par(bg = "white")
 base <- density(x)
 plot(base, col = "#195d73", lwd = 2, main = "Bandwidth changes the story", xlab = "Value")
 lines(density(x, bw = base$bw / 2), col = "#d98c35")

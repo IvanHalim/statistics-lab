@@ -8,3 +8,4 @@ __pycache__/
 *.Rcheck/
 *.tar.gz
 Rplots.pdf
+statistics-lab-*.zip

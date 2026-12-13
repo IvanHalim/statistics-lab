@@ -58,5 +58,45 @@ summary <- c("# Reproducible reference results", "",
   "## Interpretation limits", "",
   "A seeded simulation checks behavior under its specified model. It does not establish validity on arbitrary data. Small numerical differences across R or BLAS versions are possible; compare them to Monte Carlo uncertainty, not only decimal equality.")
 writeLines(summary, "reports/results_summary.md")
-writeLines(capture.output(sessionInfo()), "reports/session-info.txt")
+writeLines(trimws(capture.output(sessionInfo()), which = "right"), "reports/session-info.txt")
 cat("Regenerated 4 result CSVs, latency dataset, 2 figures, summary and session information.\n")
+
+repeated <- simulate_repeated_latency(devices = 24, runs = 12, seed = 1401)
+utils::write.csv(repeated, "data-examples/repeated_latency.csv", row.names = FALSE)
+contrasts <- paired_latency(repeated, B = 999, seed = 1402)
+contrasts$truth <- unname(repeated_latency_truth()[contrasts$target])
+contrasts$cutoff <- ifelse(contrasts$target == "mean", -50, 0)
+write_table(contrasts, "repeated_latency.csv")
+cat("Regenerated the synthetic crossover data and five mean/p95 intervals.\n")
+
+# Compare estimates and intervals at the actual stopping time, keeping the
+# historical null-rejection table above reproducible.
+source("scripts/study_methods.R")
+at_stop <- do.call(rbind, lapply(c(0, 0.4), function(effect) {
+  trials <- simulate_peeking(reps = 2000, seed = 301, effect = effect, return_trials = TRUE)
+  transform(trials, truth = effect, null = 0, error = "")
+}))
+perf <- study_groups(at_stop, c("truth", "method"), function(g) {
+  ref <- at_stop[at_stop$truth == g$truth[1] & at_stop$method == "fixed", ]
+  delta <- as.integer(g$reject) - as.integer(ref$reject[match(g$rep_id, ref$rep_id)])
+  cbind(study_summary(g), avg_n_per_arm = mean(g$n_per_arm),
+        n_mcse = sd(g$n_per_arm) / sqrt(nrow(g)), rejection_minus_fixed = mean(delta),
+        paired_mcse = sd(delta) / sqrt(nrow(g)))
+})
+write_table(perf, "peeking_at_stop.csv")
+cat("Regenerated null and alternative stopped-interval performance at ten looks.\n")
+
+diagnostics <- do.call(rbind, lapply(c(0, 0.8, -0.5), function(phi) {
+  seed <- if (phi == 0) 292 else 294
+  chains <- with_seed(seed, lapply(seq_len(4), function(i) {
+    x <- if (phi == 0) rnorm(16384) else
+      arima.sim(list(ar = phi), n = 16384, sd = sqrt(1 - phi^2))
+    matrix(x, ncol = 1, dimnames = list(NULL, "state"))
+  }))
+  d <- mcmc_mean_diagnostics(chains)
+  long_run <- (1 + phi) / (1 - phi)
+  cbind(phi, seed, theoretical_mcse = sqrt(long_run / d$draws),
+        theoretical_ess = d$draws / long_run, d)
+}))
+write_table(diagnostics, "mcmc_diagnostics.csv")
+cat("Regenerated mean-precision benchmarks for IID and two stationary AR(1) settings.\n")

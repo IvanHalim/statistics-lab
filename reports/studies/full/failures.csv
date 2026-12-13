@@ -1,0 +1,8 @@
+"study","scenario","n","method","error","count"
+"mean","binary",12,"bca","BCa acceleration is undefined for a constant jackknife statistic",273
+"mean","binary",48,"bca","BCa acceleration is undefined for a constant jackknife statistic",1
+"mean","binary",12,"t","Estimated-variance t interval requires positive sample variance",273
+"mean","binary",48,"t","Estimated-variance t interval requires positive sample variance",1
+"slope","rare_indicator",36,"HC3","HC3 undefined at leverage one",506
+"slope","rare_indicator",36,"classical","X must have full column rank",215
+"slope","rare_indicator",36,"HC3","X must have full column rank",215

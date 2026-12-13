@@ -18,3 +18,14 @@ very unlikely but the generator does not promise positivity for arbitrary draws.
 Other lessons generate their data in code. `PlantGrowth` comes from the standard
 R `datasets` package; use `help("PlantGrowth", package="datasets")` for its source
 and definitions. The package is a runtime dependency distributed with R, not copied here.
+
+## Randomized crossover
+
+`repeated_latency.csv` comes from `simulate_repeated_latency(24, 12, 1401)`.
+The 624 synthetic rows include 48 prespecified cold starts. Each integer `device`
+has periods 1 and 2 in randomized revision order (0 old, 1 new), run 0 cold and
+runs 1 through 12 warm, and a positive `latency_ms`. Each device is independently
+sampled. Its baseline and its response to the revision persist through both periods.
+The second period is 2% faster and a cold start is 25% slower on the multiplicative
+scale. The [measurement model and analysis plan](../lessons/14_latency_case_study.md)
+give the complete distributions and target population.

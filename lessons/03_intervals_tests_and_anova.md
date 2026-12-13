@@ -27,6 +27,7 @@ the fixed parameter in this realized interval.
 ## Coverage is an observable property in a simulated world
 
 ```r
+par(bg = "white")
 coverage <- do.call(rbind, lapply(c(5, 15, 50, 200), function(n)
   simulate_coverage(n, reps = 1500, distribution = "exponential", seed = 30 + n)))
 print(coverage)
@@ -54,6 +55,7 @@ Rejection says at least one mean differs; it does not identify which pairs.
 Tukey intervals address the family of pairwise comparisons under the same model.
 
 ```r
+par(bg = "white")
 d <- datasets::PlantGrowth
 print(anova_oneway(d$weight, d$group))
 model <- aov(weight ~ group, data = d)

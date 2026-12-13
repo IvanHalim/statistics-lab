@@ -1,15 +1,15 @@
-* using log directory ‘/workspace/scratch/6f7b9eefa882/tooling/checks/statslab.Rcheck’
-* using R version 4.5.0 (2025-04-11)
-* using platform: x86_64-pc-linux-gnu
+* using log directory ‘/private/tmp/statslab-review.N8Hfrh/release-check/statslab.Rcheck’
+* using R version 4.5.3 (2026-03-11)
+* using platform: aarch64-apple-darwin20.0.0
 * R was compiled by
-    gcc (Debian 14.2.0-19) 14.2.0
-    GNU Fortran (Debian 14.2.0-19) 14.2.0
-* running under: Debian GNU/Linux 13 (trixie)
+    clang version 22.1.8
+    GNU Fortran (conda-forge gcc 15.3.0-7) 15.3.0
+* running under: macOS Ventura 13.4
 * using session charset: UTF-8
 * using option ‘--no-manual’
 * checking for file ‘statslab/DESCRIPTION’ ... OK
 * checking extension type ... Package
-* this is package ‘statslab’ version ‘1.0.0’
+* this is package ‘statslab’ version ‘1.1.0’
 * package encoding: UTF-8
 * checking package namespace information ... OK
 * checking package dependencies ... OK

@@ -1,7 +1,7 @@
 Package: statslab
 Type: Package
 Title: Statistical Reasoning Through Derivation and Simulation
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: person("Ivan Timothy", "Halim", role = c("aut", "cre"), email = "ivan.ith94@gmail.com")
 Description: Educational implementations of likelihood inference, resampling,
     regression, Bayesian models, study design, and robustness experiments.

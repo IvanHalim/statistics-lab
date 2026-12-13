@@ -52,6 +52,9 @@ Live R manual links may describe a newer R release than the tested R 4.5.0 envir
   multiple sequences. Statistical Science, 7, 457–472. The lab's split diagnostic
   is a teaching variant; it does not implement all modern diagnostic refinements.
 
+- Flegal, J. M. and Jones, G. L. (2010). Batch means and spectral variance estimators in Markov chain Monte Carlo. [Annals of Statistics](https://doi.org/10.1214/09-AOS735).
+- Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. [Statistics in Medicine](https://doi.org/10.1002/sim.8086).
+
 ## Original coursework
 
 [IvanHalim/r-statistics](https://github.com/IvanHalim/r-statistics), observed revision

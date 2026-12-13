@@ -1,6 +1,6 @@
 # Public API
 
-Load with `source("scripts/load_lab.R")` or install and call `library(statslab)`. All 35 functions below are exported. See [Methods](METHODS.md) for the model assumptions and boundary behavior.
+Load with `source("scripts/load_lab.R")` or install and call `library(statslab)`. All 39 functions below are exported. See [Methods](METHODS.md) for the model assumptions and boundary behavior.
 
 ## Shared input conventions
 
@@ -66,7 +66,7 @@ bootstrap_ci(x, statistic = mean, B = 1999, level = 0.95, method = c("percentile
 
 IID scalar-statistic bootstrap. B >= 99; percentile, basic, or BCa; R type-7 quantiles.
 
-**Returns:** List: estimate, conf.int, se, bias, draws, method. BCa rejects undefined acceleration.
+**Returns:** The estimate, conf.int, se, bias, draws, method and actual quantile probabilities (`probs`). BCa also returns `z0` and `acceleration`. Other methods set both to NULL.
 
 **Source:** `R/resampling.R`
 
@@ -361,12 +361,16 @@ Synthetic independent-device startup data with randomized revision and heteroske
 ## `simulate_peeking`
 
 ```r
-simulate_peeking(looks = seq(20, 200, 20), reps = 1000, alpha = 0.05, seed = 1)
+simulate_peeking(looks = seq(20, 200, 20), reps = 1000, alpha = 0.05, seed = 1,
+                 effect = 0, return_trials = FALSE)
 ```
 
-Compare three rules on accumulating IID null samples. looks must increase strictly.
+Compare three stopping rules on accumulating unit-normal samples. The first arm has mean `effect` and the second has mean zero. looks must increase strictly.
 
-**Returns:** Data frame: method, estimate, mcse, lower, upper, repetitions.
+The default table contains the rejection rate, MCSE, Wilson bounds and repetitions.
+With `return_trials = TRUE` each row gives `rep_id`, `method`, stopping `n_per_arm`,
+`reject`, `estimate`, `lower` and `upper`. The adjusted rule uses its Bonferroni interval
+at the selected look.
 
 **Source:** `R/design.R`
 
@@ -490,3 +494,34 @@ Evaluate an expression reproducibly and restore the caller random stream, RNG ki
 | `variances` | Positive complete-data variances corresponding to the estimates. |
 | `x` | Finite numeric observations; at least two or three where the estimator requires them. |
 | `y` | Response or second sample. Only impute_normal_mean accepts NA values. |
+
+## Posterior mean diagnostics
+
+```r
+mcmc_mean_diagnostics(chains, batch_size = NULL)
+```
+
+Pass at least two independent post-warm-up chain matrices of equal shape and column
+order. Each row is an iteration and each column is a scalar quantity of interest.
+The batch length defaults to the integer square root of the chain length, capped to
+leave four full batches. Lengths below two and zero estimated long-run variance are
+errors. The data frame returns `parameter`, `mean`, `posterior_sd`, `ess_mean`,
+`mcse_mean`, `draws`, `batch_size` and `batches_per_chain`. The reported precision
+applies to means of these columns. See [Methods](METHODS.md).
+
+## Repeated latency
+
+```r
+simulate_repeated_latency(devices = 24, runs = 12, seed = 1401)
+repeated_latency_truth()
+paired_latency(data, B = 999, level = 0.95, seed = 1402)
+```
+
+The generator returns device, period, revision (0 old, 1 new), run (0 cold) and
+latency_ms. The truth function returns marginal warm-run arithmetic mean and p95
+contrasts in ms. `paired_latency` needs at least two devices, the same positive
+number of retained rows per device and revision, distinct numbered runs, finite
+positive latencies and at least 99 resamples. It removes run zero. Its five rows
+identify the target, method, point estimate, lower and upper endpoints. `paired_t`
+uses device mean differences. `device_boot` samples whole devices. `iid_runs`
+deliberately breaks the repeated-measurement design. [Crossover lesson](../lessons/14_latency_case_study.md)

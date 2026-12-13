@@ -11,6 +11,7 @@ reference <- t.test(x, y)
 stopifnot(isTRUE(all.equal(custom$p.value, reference$p.value)))
 
 
+par(bg = "white")
 coverage <- do.call(rbind, lapply(c(5, 15, 50, 200), function(n)
   simulate_coverage(n, reps = 1500, distribution = "exponential", seed = 30 + n)))
 print(coverage)
@@ -24,6 +25,7 @@ print(rbind(no_events = wilson_interval(0, 20), one_event = wilson_interval(1, 2
             ten_events = wilson_interval(10, 20)))
 
 
+par(bg = "white")
 d <- datasets::PlantGrowth
 print(anova_oneway(d$weight, d$group))
 model <- aov(weight ~ group, data = d)

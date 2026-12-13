@@ -1,80 +1,98 @@
-PASS t interval matches t.test 
-PASS known-sigma interval analytic 
-PASS Welch statistic and df match R 
-PASS Welch nonzero null 
-PASS Welch permits one constant sample 
-PASS Wilson interval matches uncorrected score test 
-PASS Wilson boundary counts 
-PASS variance pivot inversion 
-PASS ANOVA equals aov 
-PASS normal likelihood stationary point 
-PASS exponential exact pivot 
-PASS likelihood-ratio endpoints hit cutoff 
-PASS delta method analytic linear map 
-PASS seeded routines restore random stream 
-PASS with_seed restores seed absence 
-PASS bootstrap reproducible and basic interval identity 
-PASS bootstrap mean SE approaches analytic empirical SE 
-PASS BCa finite ordered interval 
-PASS exact permutation known enumeration 
-PASS permutation ties count as extreme 
-PASS permutation inference is invariant to small units 
-PASS Monte Carlo permutation cannot report zero 
-PASS QR OLS coefficients match lm 
-PASS OLS classical covariance matches vcov 
-PASS OLS leverage matches hatvalues 
-PASS OLS coefficient inference matches summary.lm 
-PASS OLS confidence predictions match predict.lm 
-PASS OLS prediction intervals match predict.lm 
-PASS HC3 agrees with independent sum of outer products 
-PASS logistic IRLS matches glm coefficients and information 
-PASS logistic separation fails explicitly 
-PASS beta conjugate update and variance 
-PASS zero-data beta posterior is prior 
-PASS beta-binomial predictive sums to one and correct mean 
-PASS beta-binomial predictive with no future trials 
-PASS normal conjugate update by precisions 
-PASS NIG known posterior and predictive scales 
-PASS hierarchical posterior has positive variance and shrinkage 
-PASS Gibbs conditional expectation identity 
-PASS Gibbs posterior means agree with independent one-dimensional quadrature 
-PASS split R-hat detects displaced chains 
-PASS multiplicity holm matches p.adjust including ties 
-PASS multiplicity BH matches p.adjust including ties 
-PASS multiplicity BY matches p.adjust including ties 
-PASS multiplicity bonferroni matches p.adjust including ties 
-PASS noncentral t power matches power.t.test strict two-sided 
-PASS zero effect yields alpha 
-PASS sample size is minimal integer attaining power 
-PASS peeking is pathwise at least as liberal as final look 
-PASS Huber symmetric location and translation 
-PASS Huber limits outlier impact 
-PASS Rubin pooling hand calculation 
-PASS Rubin finite-data df and zero between variance 
-PASS proper imputation produces variation and positive uncertainty 
-PASS DKW endpoints and monotonicity 
-PASS univariate Hotelling equals squared t-test 
-PASS Hotelling invariant to invertible linear transform 
-PASS Kaplan-Meier tied events and censoring hand calculation 
-PASS Kaplan-Meier all-censored curve 
-PASS Kaplan-Meier no censoring equals empirical survival 
-PASS normal t-interval coverage calibrated to Monte Carlo error 
-PASS MC Wilson intervals valid at zero events 
-PASS synthetic data generation reproducible 
-PASS reject missing and infinite inference data 
-PASS reject zero-variance t and variance intervals 
-PASS reject invalid counts and levels 
-PASS reject degenerate likelihoods 
-PASS reject invalid delta covariance 
-PASS reject invalid bootstrap statistics 
-PASS cap exact permutation enumeration 
-PASS reject rank-deficient designs 
-PASS reject HC3 prediction intervals 
-PASS reject invalid logistic outcomes 
-PASS reject invalid Bayesian priors 
-PASS reject invalid p-values and designs 
-PASS reject zero MAD and invalid missing data 
-PASS reject singular multivariate covariance 
-PASS reject invalid survival outcomes 
+PASS t interval matches t.test
+PASS known-sigma interval analytic
+PASS Welch statistic and df match R
+PASS Welch nonzero null
+PASS Welch permits one constant sample
+PASS Wilson interval matches uncorrected score test
+PASS Wilson boundary counts
+PASS variance pivot inversion
+PASS ANOVA equals aov
+PASS normal likelihood stationary point
+PASS exponential exact pivot
+PASS likelihood-ratio endpoints hit cutoff
+PASS delta method analytic linear map
+PASS seeded routines restore random stream
+PASS with_seed restores seed absence
+PASS bootstrap reproducible and basic interval identity
+PASS bootstrap mean SE approaches analytic empirical SE
+PASS BCa finite ordered interval
+PASS exact permutation known enumeration
+PASS permutation ties count as extreme
+PASS permutation inference is invariant to small units
+PASS Monte Carlo permutation cannot report zero
+PASS QR OLS coefficients match lm
+PASS OLS classical covariance matches vcov
+PASS OLS leverage matches hatvalues
+PASS OLS coefficient inference matches summary.lm
+PASS OLS confidence predictions match predict.lm
+PASS OLS prediction intervals match predict.lm
+PASS HC3 agrees with independent sum of outer products
+PASS logistic IRLS matches glm coefficients and information
+PASS logistic separation fails explicitly
+PASS beta conjugate update and variance
+PASS zero-data beta posterior is prior
+PASS beta-binomial predictive sums to one and correct mean
+PASS beta-binomial predictive with no future trials
+PASS normal conjugate update by precisions
+PASS NIG known posterior and predictive scales
+PASS hierarchical posterior has positive variance and shrinkage
+PASS Gibbs conditional expectation identity
+PASS Gibbs posterior means agree with independent one-dimensional quadrature
+PASS split R-hat detects displaced chains
+PASS multiplicity holm matches p.adjust including ties
+PASS multiplicity BH matches p.adjust including ties
+PASS multiplicity BY matches p.adjust including ties
+PASS multiplicity bonferroni matches p.adjust including ties
+PASS noncentral t power matches power.t.test strict two-sided
+PASS zero effect yields alpha
+PASS sample size is minimal integer attaining power
+PASS peeking is pathwise at least as liberal as final look
+PASS Huber symmetric location and translation
+PASS Huber limits outlier impact
+PASS Rubin pooling hand calculation
+PASS Rubin finite-data df and zero between variance
+PASS proper imputation produces variation and positive uncertainty
+PASS DKW endpoints and monotonicity
+PASS univariate Hotelling equals squared t-test
+PASS Hotelling invariant to invertible linear transform
+PASS Kaplan-Meier tied events and censoring hand calculation
+PASS Kaplan-Meier all-censored curve
+PASS Kaplan-Meier no censoring equals empirical survival
+PASS normal t-interval coverage calibrated to Monte Carlo error
+PASS MC Wilson intervals valid at zero events
+PASS synthetic data generation reproducible
+PASS stopping rules retain paired paths and the correct interval at a single look
+PASS early stopping and critical values reproduce the published aggregate
+PASS reject missing and infinite inference data
+PASS reject zero-variance t and variance intervals
+PASS reject invalid counts and levels
+PASS reject degenerate likelihoods
+PASS reject invalid delta covariance
+PASS reject invalid bootstrap statistics
+PASS cap exact permutation enumeration
+PASS reject rank-deficient designs
+PASS reject HC3 prediction intervals
+PASS reject invalid logistic outcomes
+PASS reject invalid Bayesian priors
+PASS reject invalid p-values and designs
+PASS reject zero MAD and invalid missing data
+PASS reject singular multivariate covariance
+PASS reject invalid survival outcomes
+PASS regression: common offset preserves the reported exact inference
+PASS exact ties, unequal arms, units and all tails agree with integer masks
+PASS centered tolerance distinguishes nearby unequal permutation statistics
+PASS Monte Carlo tails reproduce independent sampled integer assignments and plus-one
+PASS permutation modes preserve RNG kind and missing caller seed
+PASS permutation comparisons survive extreme units and a constant pool
+PASS BCa mean acceleration and tie-adjusted levels have independent formulas
+PASS batch-means MCSE matches a hand calculation and retains remainder in mean
+PASS IID batch-means ESS and MCSE agree with independent-draw theory
+PASS AR(1) mean ESS tracks the known long-run variance for both signs
+PASS MCMC diagnostics reject uninformative batches and inconsistent chain coordinates
+PASS proper imputations match analytic conditional mean and predictive variance
+PASS crossover has randomized order, two periods and one cold run per revision
+PASS warm-only analysis agrees with paired t and explicit resampling of whole devices
+PASS repeated study truth agrees with a large independent sample of device clusters
+PASS paired latency validates whole devices, balance, number and measurement units
 
-RESULT: 78 passed, 0 failed
+RESULT: 96 passed, 0 failed

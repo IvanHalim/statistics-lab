@@ -1,0 +1,6 @@
+PASS failed intervals remain in the coverage and rejection denominators
+PASS groups with no returned intervals report undefined conditional metrics
+PASS paired Monte Carlo contrasts match dataset IDs across reordered rows
+PASS degenerate binary samples retain their method-specific outcomes
+PASS a singleton design returns the classical interval and an HC3 failure
+PASS a fully observed replicate uses complete-data inference for all methods

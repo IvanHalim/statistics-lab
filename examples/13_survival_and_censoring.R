@@ -8,6 +8,7 @@ print(toy)
 stopifnot(max(abs(toy$survival - c(0.75, 0.5, 0))) < 1e-12)
 
 
+par(bg = "white")
 d <- with_seed(131, {
   failure <- rexp(250, rate = 0.1)
   censor <- rexp(250, rate = 0.07)
@@ -23,6 +24,7 @@ legend("topright", c("Kaplan-Meier", "Generating survival", "Censoring counted a
        col = c("#195d73", "black", "#d98c35"), lty = c(1, 2, 1), bty = "n", cex = 0.8)
 
 
+par(bg = "white")
 print(tail(km, 8))
 plot(c(0, km$time), c(1, km$survival), type = "s", col = "#195d73", lwd = 2,
      xlab = "Time", ylab = "Survival probability", ylim = c(0, 1), main = "Pointwise uncertainty")

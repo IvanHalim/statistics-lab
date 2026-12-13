@@ -1,0 +1,3 @@
+"target","pairs","both_returned","width_32x6_minus_16x12_ms","width_difference_mcse","coverage_32x6_minus_16x12","coverage_difference_mcse"
+"mean",400,400,-37.9624872988614,1.38727753264123,0.02,0.0161912133106564
+"p95",400,400,-25.1253055774501,5.95265158295174,0.055,0.0174843288228621

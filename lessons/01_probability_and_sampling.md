@@ -30,6 +30,7 @@ the mean is $ab$ and variance is $ab^2$. Naming the parameter prevents a
 reciprocal error that can quietly invalidate an experiment.
 
 ```r
+par(bg = "white")
 shape <- 2; scale <- 7
 g <- with_seed(12, rgamma(10000, shape = shape, scale = scale))
 print(c(empirical_mean = mean(g), theoretical_mean = shape * scale,
@@ -46,6 +47,7 @@ The sample variance divided by $n$ is the estimated variance of the mean; it is 
 the variance of an individual observation. Each row below uses 3,000 independent datasets.
 
 ```r
+par(bg = "white")
 sizes <- c(5, 20, 100, 500)
 experiments <- lapply(sizes, function(n) {
   means <- with_seed(100 + n, replicate(3000, mean(rexp(n))))
